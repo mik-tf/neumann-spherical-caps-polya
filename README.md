@@ -2,7 +2,9 @@
 
 Michaël Perreault (ORCID 0009-0003-0017-7658), Independent researcher
 
-Version 1.0, 2026-12-25. (DOI to be added)
+Version 1.0.1, 2026-12-26. (DOI: [10.5281/zenodo.25645528](https://doi.org/10.5281/zenodo.25645528))
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25645528.svg)](https://doi.org/10.5281/zenodo.25645528)
 
 We determine the sharp Neumann Pólya radius on geodesic caps `B_T` of `S^3`, establish a universal high-energy equatorial-trapping failure threshold `T_asymp(d)` for all dimensions `d >= 2`, uncover a dimensional phase transition at `d = 4` and `d >= 5`, and prove sharp first Neumann Riesz-mean comparisons on `S^3`.
 

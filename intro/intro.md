@@ -2,7 +2,7 @@
 title: "How far past the equator does Pólya's law hold? An introduction to sharp Neumann Pólya thresholds on spherical caps"
 description: "A plain-language introduction to why free-edge spherical drums on the three-sphere obey Pólya's eigenvalue inequality strictly past a hemisphere (up to 107.17 degrees), why trapped equatorial waves break the inequality in every dimension, and why dimension three stands alone."
 author: "Michaël Perreault"
-date: "2026-12-25"
+date: "2026-12-26"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -22,7 +22,7 @@ header-includes:
 
 **Keywords.** Pólya's conjecture; Neumann eigenvalues; spherical caps; equatorial trapping; dimensional phase transition.
 
-*Version 1.0, 2026-12-25. This text is licensed under CC BY 4.0.*
+*Version 1.0.1, 2026-12-26. DOI: [10.5281/zenodo.25645528](https://doi.org/10.5281/zenodo.25645528). This text is licensed under CC BY 4.0.*
 
 # Counting tones on a curved drum {#sec.question}
 

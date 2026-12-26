@@ -2,7 +2,7 @@
 title: "Sharp Neumann Pólya Radii, Equatorial Trapping, and Dimensional Phase Transitions on Geodesic Spherical Caps"
 description: "Sharp Neumann Pólya threshold radius on S^3 geodesic caps exceeding the hemisphere, universal high-energy equatorial-trapping breakdown in all dimensions d >= 2, dimensional phase transition at d = 4, and sharp Riesz-mean comparisons."
 author: "Michaël Perreault"
-date: "2026-12-25"
+date: "2026-12-26"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -28,7 +28,7 @@ Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
 **MSC 2020.** 35P15, 35P20, 58J50, 33C45, 11P21.
 
-*Version 1.0, 2026-12-25. CC BY 4.0; the accompanying code is MIT-licensed.*
+*Version 1.0.1, 2026-12-26. DOI: [10.5281/zenodo.25645528](https://doi.org/10.5281/zenodo.25645528). CC BY 4.0; the accompanying code is MIT-licensed.*
 
 # Introduction {#sec.intro}
 
@@ -596,7 +596,7 @@ All source code, certificate outputs, and figure scripts accompany this paper in
 - `code/verify_mpmath.py`: independent 50-digit `mpmath` verification and spot-check script (`0` violations).
 - `code/generate_figures.py`: script reproducing Figures 1-3 in `figures/`.
 
-Running `code/build_certs.sh` and `code/run_verify_mpmath.py` reproduces the full `-O0` and `-O2` certificate suite, disassembly checks, and 50-digit cross-checks from scratch. The code and data are archived at https://github.com/mik-tf/neumann-spherical-caps-polya; the archived DOI is added in version 1.0.1.
+Running `code/build_certs.sh` and `code/run_verify_mpmath.py` reproduces the full `-O0` and `-O2` certificate suite, disassembly checks, and 50-digit cross-checks from scratch. The code and data are archived at https://github.com/mik-tf/neumann-spherical-caps-polya (DOI: 10.5281/zenodo.25645528).
 
 # Use of AI {#sec.ai .unnumbered}
 
