@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Sharp Neumann Pólya Radii, Equatorial Trapping, and Dimensional Phase Transitions on Geodesic Spherical Caps"
+type: article
+authors:
+  - family-names: Perreault
+    given-names: Michaël
+    orcid: "https://orcid.org/0009-0003-0017-7658"
+    affiliation: Independent researcher
+date-released: 2026-12-25
+version: "1.0"
+repository-code: "https://github.com/mik-tf/neumann-spherical-caps-polya"
+license: CC-BY-4.0
+keywords:
+  - Neumann eigenvalues
+  - Pólya's conjecture
+  - spherical caps
+  - three-sphere
+  - equatorial trapped modes
+  - Weyl's law
+  - Riesz means
+  - interval arithmetic

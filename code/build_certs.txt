@@ -1,0 +1,13 @@
+build cert_s3_neumann -O0 FMA=0 libm=0 sqrtsd=0 x87=0
+build cert_s3_neumann -O2 FMA=0 libm=0 sqrtsd=0 x87=0
+cert cert_constants.txt -O0 == -O2 sha256=39eaf96e9d225b836e797e28b7d06ca9d632f1b8d4eaed7d0a998f901e4d5d2d
+pinned cert_constants.txt matches sha256=39eaf96e9d225b836e797e28b7d06ca9d632f1b8d4eaed7d0a998f901e4d5d2d
+cert cert_s3_neumann_failure.txt -O0 == -O2 sha256=1ed7d3f331f11785f2640ebba11912e73b1fd2ba94872b48dfe4705d41e44b69
+pinned cert_s3_neumann_failure.txt matches sha256=1ed7d3f331f11785f2640ebba11912e73b1fd2ba94872b48dfe4705d41e44b69
+cert cert_s3_neumann_sub.txt -O0 == -O2 sha256=15623742748cbd67b0e4476a376db3d55a501d88c25c005afd99a373c0f96fa5
+pinned cert_s3_neumann_sub.txt matches sha256=15623742748cbd67b0e4476a376db3d55a501d88c25c005afd99a373c0f96fa5
+cert cert_s3_neumann_sup_mid.txt -O0 == -O2 sha256=7a1bc325da0898c54f4a76983f7505c42119dabea4b387a98c416229f545433f
+pinned cert_s3_neumann_sup_mid.txt matches sha256=7a1bc325da0898c54f4a76983f7505c42119dabea4b387a98c416229f545433f
+cert cert_s3_neumann_sup_low.txt -O0 == -O2 sha256=f152424af3b63ceb4aa028d1635f5d72142fa9cf0dc8c03936c3bf4288b05797
+pinned cert_s3_neumann_sup_low.txt matches sha256=f152424af3b63ceb4aa028d1635f5d72142fa9cf0dc8c03936c3bf4288b05797
+BUILD_CERTS: FMA=0 -O0 == -O2 ALL PASS

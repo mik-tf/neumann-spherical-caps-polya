@@ -1,0 +1,7 @@
+# Certificate 4: Regime II Intermediate Box [pi/2, T_N^*] x [8.5, 300]
+T_interval            = [1.570796326794895, 1.870431623056330]
+nu_interval           = [8.5, 300.0]
+Total_march_steps     = 165230
+Analytic_O1_boxes     = 12
+Min_margin_N_minus_W  = 0.556528
+STATUS = PASS

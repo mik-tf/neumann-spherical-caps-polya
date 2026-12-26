@@ -1,0 +1,38 @@
+{
+  "title": "Sharp Neumann Pólya Radii, Equatorial Trapping, and Dimensional Phase Transitions on Geodesic Spherical Caps",
+  "version": "1.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mik-tf/neumann-spherical-caps-polya",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25571365",
+      "relation": "continues",
+      "scheme": "doi"
+    }
+  ],
+  "description": "<p>For the open geodesic cap B_T of radius T in (0, pi) on the unit d-sphere S^d, we prove that the Neumann eigenvalues (including mu_0 = 0) satisfy Pólya's inequality N_N(B_T; lambda) &gt;= W_d(T; lambda) on S^3 for all lambda &gt;= 0 if and only if T &lt;= T_N*(3) = 1.870431623056319... rad (107.167837868932... deg), where mu_1(B_T) meets W_3(T; mu_1(B_T)) = 1. Unlike S^2 (pi/2) and S^3 Dirichlet (83.192 deg), T_N*(3) exceeds a hemisphere. In every dimension d &gt;= 2, equatorial trapping forces high-energy failure past T_asymp(d) = pi - arcsin((2/3)^(1/(d-1))), revealing a dimensional phase transition: d = 3 is the unique dimension with T_N*(d) &gt; pi/2 governed by mu_1; at d = 4, equatorial trapping overtakes mu_1; and for d &gt;= 5, mu_1 never violates the bound on super-hemispherical caps. Finally, the first Neumann Riesz mean on S^3 obeys its Weyl bound for T &lt;= T_N*(3) and survives with a positive boundary surplus past T_asymp(3).</p>",
+  "creators": [
+    {
+      "name": "Perreault, Michaël",
+      "orcid": "0009-0003-0017-7658",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Neumann eigenvalues",
+    "Pólya's conjecture",
+    "spherical caps",
+    "three-sphere",
+    "equatorial trapped modes",
+    "Weyl's law",
+    "Riesz means",
+    "interval arithmetic"
+  ],
+  "language": "eng"
+}

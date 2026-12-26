@@ -1,0 +1,6 @@
+# Certificate 5: Regime II Low-Energy Exact Eigenvalues [pi/2, T_N^*] x [1, 8.5]
+Full_check_interval       = [1.570796326794895, 1.870000000000000] (102 adaptive tiles)
+Endpoint_strip_interval   = [1.870000000000000, 1.870431623056330] (4 adaptive tiles, mu_1 via g'>0)
+Total_eigenvalue_jumps    = 2394 (angular momenta l = 0..7)
+Min_margin_N_minus_W      = 0.000058
+STATUS = PASS

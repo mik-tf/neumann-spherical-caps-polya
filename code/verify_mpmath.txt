@@ -1,0 +1,24 @@
+=== [1/4] 50-digit mpmath enclosure checks against C99 cert_constants.txt ===
+  T_N_star_3_rad      : mpmath=1.870431623056319253873 in [1.870431623056302, 1.870431623056339] -> OK
+  T_N_star_3_deg      : mpmath=107.1678378689315707225 in [107.167837868921, 107.167837868942] -> OK
+  nu_1_at_T_N_star    : mpmath=1.917406025826715017161 in [1.9174060258267, 1.917406025826729] -> OK
+  mu_1_at_T_N_star    : mpmath=2.676445867876597335407 in [2.67644586787657, 2.676445867876621] -> OK
+  g_prime_local       : mpmath=0.5366415348389740098593 in [0.497789695568, 0.574626152816] -> OK
+  T_asymp_2_rad       : mpmath=2.411864997362826875008 in [2.411864997362815, 2.411864997362839] -> OK
+  T_asymp_3_rad       : mpmath=2.186276035465283960299 in [2.186276035465272, 2.186276035465295] -> OK
+  T_asymp_4_rad       : mpmath=2.079081291882366469288 in [2.079081291882355, 2.079081291882378] -> OK
+  T_asymp_5_rad       : mpmath=2.013487751714456044729 in [2.013487751714444, 2.013487751714468] -> OK
+  S4_trial_R_at_Ta4   : mpmath=3.666870922809346392793 in [3.666870922799, 3.666870922819] -> OK
+  S4_trial_W4_at_Ta4  : mpmath=0.9369484586696121032828 in [0.93694845866, 0.93694845868] -> OK
+
+=== [2/4] Modulus polynomial M_l(r) and phase-derivative checks ===
+  Verified 18 exact (l, nu, r) triples to <1e-40: violations = 0
+
+=== [3/4] Regime I Rayleigh trial functions u_1, u_2 across (0, pi/2] ===
+  u_1: max W_3(T, R[u_1]) = 0.866025403784 < 1 -> OK
+  u_2: max W_3(T, R[u_2]) = 3.77123616633 < 4 -> OK
+
+=== [4/4] Independent exact counting checks (Ferrers/recurrence) ===
+  Checked 30 exact (T, nu) interior points (all N_N >= W_3) + failure witness W_3(T_N^*+1e-4, mu_1) = 1.00005366748 > 1
+
+TOTAL VIOLATIONS: 0

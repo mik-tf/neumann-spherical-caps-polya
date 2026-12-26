@@ -1,0 +1,7 @@
+# Certificate 2: Strict Failure W_3(T, mu_1(B_T)) > 1 on (T_N^*, 2.187]
+Local_uniqueness_interval = [1.8700, 1.8709], g'(T) >= 0.497789695568 > 0
+Global_failure_interval   = [1.8709, 2.187] (exceeds T_asymp(3) = 2.186276035466)
+T_boxes_certified         = 39
+No_earlier_root_boxes     = 190 (with analytic lower bound nu_1 > sqrt(3) > 1.732)
+Max_F1_at_nu_Weyl_hi      = -3.323030940029e-05 (< 0)
+STATUS = PASS
