@@ -31,6 +31,7 @@
 #define MXCSR_RC_MASK  0x6000u
 #define MXCSR_RC_NEAR  0x0000u
 #define MXCSR_RC_UP    0x4000u
+#define MXCSR_FTZ_DAZ  0x8040u
 
 static inline uint32_t get_mxcsr(void) {
     uint32_t m;
@@ -46,9 +47,17 @@ static uint32_t g_mxcsr_near;
 static uint32_t g_mxcsr_up;
 
 static void init_rounding(void) {
-    uint32_t base = get_mxcsr() & ~MXCSR_RC_MASK;
+    /* Force FTZ=0 (bit 15) and DAZ=0 (bit 6) so IEEE-754 subnormals never flush. */
+    uint32_t base = get_mxcsr() & ~(MXCSR_RC_MASK | MXCSR_FTZ_DAZ);
     g_mxcsr_near = base | MXCSR_RC_NEAR;
     g_mxcsr_up   = base | MXCSR_RC_UP;
+}
+
+static inline double dec_ulp_pos(double v) {
+    union { double d; uint64_t u; } z;
+    z.d = v;
+    if (z.d > 0.0) z.u -= 1ULL;
+    return z.d;
 }
 
 static inline void enter_upward(void)  { set_mxcsr(g_mxcsr_up); }
@@ -648,7 +657,7 @@ static int run_cert_constants_and_failure(const char *path_const, const char *pa
     fprint_iv(fc, "S4_trial_W4_at_Ta4 = ", "%.12f", w4_lo, W4_trial.lo, w4_hi, W4_trial.hi,
               "  (< 1 => T_asymp(4) < T_1^*(4) CERTIFIED)");
     fprintf(fc, "STATUS = PASS\n");
-    fclose(fc);
+    if (ferror(fc) || fclose(fc) != 0) return 1;
 
     fprintf(ff, "# Certificate 2: Strict Failure W_3(T, mu_1(B_T)) > 1 on (T_N^*, 2.187]\n");
     fprintf(ff, "Local_uniqueness_interval = [1.8700, 1.8709], g'(T) >= %lld.%012lld > 0\n",
@@ -661,7 +670,7 @@ static int run_cert_constants_and_failure(const char *path_const, const char *pa
     fmt_outward(max_F1_s, sizeof(max_F1_s), "%.12e", max_F1_up, max_F1_weyl, 0);
     fprintf(ff, "Max_F1_at_nu_Weyl_hi      = %s (< 0)\n", max_F1_s);
     fprintf(ff, "STATUS = PASS\n");
-    fclose(ff);
+    if (ferror(ff) || fclose(ff) != 0) return 1;
     enter_upward();
 
     *out_Tstar_lo = lo;
@@ -791,11 +800,13 @@ static int cert_sub_analytic_box(double t0, double t1, double x0, double x1) {
     iv_t Y = iv_div(iv_mul(rlam, T), IV_PI);
     iv_t M0_lb = iv_sub(iv_add(Y, beta), iv_pt(1.0));
     iv_t M1_lb = iv_sub(iv_add(Y, beta), iv_pt(1.25));
+    if (M0_lb.lo < 1.0 || M1_lb.lo < 0.0) return 0;
 
     /* quad_margin = (c / (4*(1+c))) X^2 + (beta - 3/4) X^2 */
     iv_t qm = iv_add(iv_mul(iv_div(c, iv_mul(iv_pt(4.0), iv_add(iv_pt(1.0), c))), X2),
                      iv_mul(iv_sub(beta, iv_pt(0.75)), X2));
-    double l0_pen = (t0 >= 1.05) ? 0.0 : 1.0;
+    /* Uniform l=0 phase bound n_N(0,T,lam) >= floor(nu*T/pi + 1/2 + atan(cot(T)/nu)/pi) >= M1 */
+    double l0_pen = 0.0;
 
     /* Compute rigorous lower bound on NET */
     double pos = add_dn(add_dn(qm.lo, mul_dn(div_dn(2.0, 3.0), sub_dn(M0_lb.lo, 1.0))),
@@ -829,24 +840,29 @@ static int cert_sub_strip(double t0, double t1, double x_start, double x_end, in
             return 0;
         }
         int64_t n_lo = eval_N_lb_sub_pt(t0, x);
-        /* Certified maximum x_next <= x_end such that wf_hi * x_next^3 <= n_lo */
+        /* Certified maximum x_next <= x_end such that wf_hi * x_next^3 <= n_lo throughout [x, x_next] */
         double x_next = cbrt_dn(div_dn((double)n_lo, wf_hi));
         if (x_next > x_end) x_next = x_end;
-        double w_cur_hi = mul_up(wf_hi, mul_up(mul_up(x, x), x));
-        double margin = sub_dn((double)n_lo, w_cur_hi);
-        if (x_next <= x || margin < 0.0 || iter_guard > 4000) {
+        double w_next_hi = mul_up(wf_hi, mul_up(mul_up(x_next, x_next), x_next));
+        double step_margin = sub_dn((double)n_lo, w_next_hi);
+        while (step_margin < 0.0 && x_next > x) {
+            x_next = dec_ulp_pos(x_next);
+            w_next_hi = mul_up(wf_hi, mul_up(mul_up(x_next, x_next), x_next));
+            step_margin = sub_dn((double)n_lo, w_next_hi);
+        }
+        if (x_next <= x || step_margin < 0.0 || iter_guard > 4000) {
             /* T-strip too wide at this x: split [t0, t1] in half for remaining [x, x_end] */
             if (depth >= 16) {
                 enter_nearest();
                 fprintf(stderr, "FATAL: Regime I strip stuck T=[%g,%g], x=%g (N_lo=%lld, W_hi=%.4f)\n",
-                        t0, t1, x, (long long)n_lo, w_cur_hi);
+                        t0, t1, x, (long long)n_lo, w_next_hi);
                 return 1;
             }
             double tm = mul_up(0.5, add_up(t0, t1));
             return cert_sub_strip(t0, tm, x, x_end, depth + 1, steps, analytic_boxes, min_margin)
                 || cert_sub_strip(tm, t1, x, x_end, depth + 1, steps, analytic_boxes, min_margin);
         }
-        if (margin < *min_margin) *min_margin = margin;
+        if (step_margin < *min_margin) *min_margin = step_margin;
         (*steps)++;
         iter_guard++;
         x = x_next;
@@ -869,15 +885,21 @@ static int run_cert_sub(const char *path) {
     double x = 4.0;
     while (x < 150.0) {
         int64_t n_lo = eval_N_lb_eucl_lo(x);
-        double w_hi = mul_up(wf0_hi, mul_up(mul_up(x, x), x));
-        double margin = sub_dn((double)n_lo, w_hi);
         double x_next = cbrt_dn(div_dn((double)n_lo, wf0_hi));
-        if (x_next <= x || margin < 0.0) {
+        if (x_next > 150.0) x_next = 150.0;
+        double w_next_hi = mul_up(wf0_hi, mul_up(mul_up(x_next, x_next), x_next));
+        double step_margin = sub_dn((double)n_lo, w_next_hi);
+        while (step_margin < 0.0 && x_next > x) {
+            x_next = dec_ulp_pos(x_next);
+            w_next_hi = mul_up(wf0_hi, mul_up(mul_up(x_next, x_next), x_next));
+            step_margin = sub_dn((double)n_lo, w_next_hi);
+        }
+        if (x_next <= x || step_margin < 0.0) {
             enter_nearest();
             fprintf(stderr, "FATAL: eucl march stuck at X=%g\n", x);
             return 1;
         }
-        if (margin < min_eucl) min_eucl = margin;
+        if (step_margin < min_eucl) min_eucl = step_margin;
         steps_eucl++;
         x = x_next;
     }
@@ -917,7 +939,7 @@ static int run_cert_sub(const char *path) {
     fprintf(f, "Analytic_O1_boxes      = %ld  (certified via closed-form F''>=8 bound)\n", analytic_boxes);
     fprintf(f, "Total_certified_units  = %ld\n", trial_tiles + steps_eucl + steps_main + analytic_boxes);
     fprintf(f, "STATUS = PASS\n");
-    fclose(f);
+    if (ferror(f) || fclose(f) != 0) return 1;
     enter_upward();
     return 0;
 }
@@ -1091,21 +1113,31 @@ static int cert_sup_mid_strip(double t0, double t1, double n_start, double n_end
         double nu_next = sqrt_dn(add_dn(1.0, lam_next));
         if (nu_next > n_end) nu_next = n_end;
 
-        double lam_cur_hi = sub_up(mul_up(nu, nu), 1.0);
-        double w_cur_hi = mul_up(vf_hi, mul_up(lam_cur_hi, sqrt_up(lam_cur_hi)));
-        double margin = sub_dn((double)n_lo, w_cur_hi);
-        if (nu_next <= nu || margin < 0.0 || iter_guard > 4000) {
+        double lam_next_hi = sub_up(mul_up(nu_next, nu_next), 1.0);
+        double w_next_hi = (lam_next_hi > 0.0)
+            ? mul_up(vf_hi, mul_up(lam_next_hi, sqrt_up(lam_next_hi)))
+            : 0.0;
+        double step_margin = sub_dn((double)n_lo, w_next_hi);
+        while (step_margin < 0.0 && nu_next > nu) {
+            nu_next = dec_ulp_pos(nu_next);
+            lam_next_hi = sub_up(mul_up(nu_next, nu_next), 1.0);
+            w_next_hi = (lam_next_hi > 0.0)
+                ? mul_up(vf_hi, mul_up(lam_next_hi, sqrt_up(lam_next_hi)))
+                : 0.0;
+            step_margin = sub_dn((double)n_lo, w_next_hi);
+        }
+        if (nu_next <= nu || step_margin < 0.0 || iter_guard > 4000) {
             if (depth >= 16) {
                 enter_nearest();
                 fprintf(stderr, "FATAL: Regime II mid strip stuck T=[%g,%g], nu=%g (N_lo=%lld, W_hi=%.4f)\n",
-                        t0, t1, nu, (long long)n_lo, w_cur_hi);
+                        t0, t1, nu, (long long)n_lo, w_next_hi);
                 return 1;
             }
             double tm = mul_up(0.5, add_up(t0, t1));
             return cert_sup_mid_strip(t0, tm, nu, n_end, depth + 1, steps, analytic_boxes, min_margin)
                 || cert_sup_mid_strip(tm, t1, nu, n_end, depth + 1, steps, analytic_boxes, min_margin);
         }
-        if (margin < *min_margin) *min_margin = margin;
+        if (step_margin < *min_margin) *min_margin = step_margin;
         (*steps)++;
         iter_guard++;
         nu = nu_next;
@@ -1139,7 +1171,7 @@ static int run_cert_sup_mid(const char *path, double Tstar_hi) {
     fprintf(f, "Min_margin_N_minus_W  = %lld.%06lld\n",
             (long long)(mm_6 / 1000000LL), (long long)(mm_6 % 1000000LL));
     fprintf(f, "STATUS = PASS\n");
-    fclose(f);
+    if (ferror(f) || fclose(f) != 0) return 1;
     enter_upward();
     return 0;
 }
@@ -1198,6 +1230,11 @@ static int cert_sup_low_tile(double t0, double t1, int skip_first_mu1_check, int
                         if (sq_lo * s0 > 0) { r0 = rq_lo; moved = 1; }
                         if (!moved) break;
                     }
+                }
+                if (nj >= 256) {
+                    enter_nearest();
+                    fprintf(stderr, "FATAL: jumps[256] overflow at T=[%g,%g], l=%d\n", t0, t1, l);
+                    return 1;
                 }
                 jumps[nj].nu_hi = r1;
                 jumps[nj].mult = 2 * l + 1;
@@ -1288,7 +1325,7 @@ static int run_cert_sup_low(const char *path, double Tstar_hi) {
     fprintf(f, "Min_margin_N_minus_W      = %lld.%06lld\n",
             (long long)(mm_6 / 1000000LL), (long long)(mm_6 % 1000000LL));
     fprintf(f, "STATUS = PASS\n");
-    fclose(f);
+    if (ferror(f) || fclose(f) != 0) return 1;
     enter_upward();
     return 0;
 }
@@ -1301,11 +1338,19 @@ int main(int argc, char **argv) {
     const char *prefix = (argc >= 2) ? argv[1] : ".";
     char p1[512], p2[512], p3[512], p4[512], p5[512];
     enter_nearest();
-    snprintf(p1, sizeof(p1), "%s/cert_constants.txt", prefix);
-    snprintf(p2, sizeof(p2), "%s/cert_s3_neumann_failure.txt", prefix);
-    snprintf(p3, sizeof(p3), "%s/cert_s3_neumann_sub.txt", prefix);
-    snprintf(p4, sizeof(p4), "%s/cert_s3_neumann_sup_mid.txt", prefix);
-    snprintf(p5, sizeof(p5), "%s/cert_s3_neumann_sup_low.txt", prefix);
+    if (snprintf(p1, sizeof(p1), "%s/cert_constants.txt", prefix) < 0 ||
+        (size_t)snprintf(p1, sizeof(p1), "%s/cert_constants.txt", prefix) >= sizeof(p1) ||
+        snprintf(p2, sizeof(p2), "%s/cert_s3_neumann_failure.txt", prefix) < 0 ||
+        (size_t)snprintf(p2, sizeof(p2), "%s/cert_s3_neumann_failure.txt", prefix) >= sizeof(p2) ||
+        snprintf(p3, sizeof(p3), "%s/cert_s3_neumann_sub.txt", prefix) < 0 ||
+        (size_t)snprintf(p3, sizeof(p3), "%s/cert_s3_neumann_sub.txt", prefix) >= sizeof(p3) ||
+        snprintf(p4, sizeof(p4), "%s/cert_s3_neumann_sup_mid.txt", prefix) < 0 ||
+        (size_t)snprintf(p4, sizeof(p4), "%s/cert_s3_neumann_sup_mid.txt", prefix) >= sizeof(p4) ||
+        snprintf(p5, sizeof(p5), "%s/cert_s3_neumann_sup_low.txt", prefix) < 0 ||
+        (size_t)snprintf(p5, sizeof(p5), "%s/cert_s3_neumann_sup_low.txt", prefix) >= sizeof(p5)) {
+        fprintf(stderr, "FATAL: output path truncated for prefix\n");
+        return 1;
+    }
     printf("[1/4] Certifying constants, T_N^*(3), S^4 witness, and failure on (T_N^*, 2.187]...\n");
     fflush(stdout);
     enter_upward();

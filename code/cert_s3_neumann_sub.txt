@@ -1,7 +1,7 @@
 # Certificate 3: Regime I (Trial Functions on [0.20, pi/2] & Boxes up to X = 150)
 Trial_u1_u2_tiles      = 265  (T in [0.20, pi/2], max W3(u1)=0.898294 < 1, max W3(u2)=3.999948 < 4)
-Small_T_eucl_steps     = 143  (T in (0, 0.1], X in [4, 150], min margin = 1.000000)
-Main_sub_march_steps   = 26894  (T in [0.1, pi/2], X in [4, 150] & [1.30, pi/2] x [3.75, 4], min margin = 0.414357)
+Small_T_eucl_steps     = 143  (T in (0, 0.1], X in [4, 150], min margin = 0.000000)
+Main_sub_march_steps   = 26894  (T in [0.1, pi/2], X in [4, 150] & [1.30, pi/2] x [3.75, 4], min margin = 0.000000)
 Analytic_O1_boxes      = 58  (certified via closed-form F''>=8 bound)
 Total_certified_units  = 27360
 STATUS = PASS
